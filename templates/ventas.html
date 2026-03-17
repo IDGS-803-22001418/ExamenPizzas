@@ -1,0 +1,215 @@
+{% extends 'layout.html' %}
+{% from 'macros/fields.html' import render_input %}
+{% block container %}
+
+<main class="flex-1 mx-auto w-full p-4 md:p-8">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+        <div class="flex flex-col gap-1">
+            <h1
+                class="text-slate-900 dark:text-slate-100 text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">
+                Nueva Venta
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-base font-normal">
+                Registra una nueva venta y administra los detalles del pedido
+            </p>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <!-- Sales Form and Table -->
+        <div class="xl:col-span-2 space-y-8">
+            <form method="POST" action="{{ url_for('ventas.ventas_index') }}" class="space-y-8" novalidate>
+                {{ pizza_form.hidden_tag() }}
+                <!-- Customer Data Section -->
+                <section
+                    class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">person</span>
+                        Datos del Cliente
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        {{ render_input(cliente_form.nombre, 'Juan Perez') }}
+                        {{ render_input(cliente_form.direccion, 'Av. Siempre Viva 123') }}
+                        {{ render_input(cliente_form.telefono, '555-0123') }}
+                        {{ render_input(cliente_form.fecha_pedido) }}
+                    </div>
+                </section>
+                <!-- Order Details Section -->
+                <section
+                    class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">local_pizza</span>
+                        Detalles del Pedido
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                        <div class="space-y-4">
+                            <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Tamano de Pizza</p>
+                            <div class="space-y-3">
+                                {% for value, label in pizza_form.tamano.choices %}
+                                <label
+                                    class="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-800 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                                    <input class="text-primary focus:ring-primary" type="radio"
+                                        name="{{ pizza_form.tamano.name }}" value="{{ value }}" {% if
+                                        pizza_form.tamano.data==value %}checked{% endif %} />
+                                    <div class="flex justify-between w-full">
+                                        <span>{{ label.split(' (')[0] }}</span>
+                                        <span class="font-bold text-primary">{{ label.split('(')[1].replace(')', '')
+                                            }}</span>
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            {% if pizza_form.tamano.errors %}
+                            {% for error in pizza_form.tamano.errors %}
+                            <p class="text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">
+                                Ingredientes Extra (+$10 c/u)
+                            </p>
+                            <div class="grid grid-cols-1 gap-3">
+                                {% for ingredient in pizza_form.ingredientes %}
+                                <label
+                                    class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer">
+                                    {{ ingredient(class_='rounded text-primary focus:ring-primary') }}
+                                    <span>{{ ingredient.label.text }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            {% if pizza_form.ingredientes.errors %}
+                            {% for error in pizza_form.ingredientes.errors %}
+                            <p class="text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-end gap-6">
+                        <div class="w-full md:w-32">
+                            {{ render_input(pizza_form.cantidad) }}
+                        </div>
+                        <button type="submit" name="{{ pizza_form.submit_pizza.name }}"
+                            value="{{ pizza_form.submit_pizza.label.text }}"
+                            class="flex-1 bg-primary text-white h-10.5 px-6 rounded-lg font-bold hover:bg-primary/90 flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer">
+                            <span class="material-symbols-outlined">add_shopping_cart</span>
+                            Agregar al Carrito
+                        </button>
+                    </div>
+                </section>
+                <!-- Cart Table -->
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="text-lg font-bold">Carrito de Venta</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 dark:bg-slate-800/50">
+                                <tr>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Tamaño</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Ingredientes
+                                    </th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-center">
+                                        Num. Pizzas</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-right">
+                                        SubTotal</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-center">
+                                        Eliminar</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                {% if cart %}
+                                {% for item in cart %}
+                                <tr>
+                                    <td class="px-6 py-4 font-medium">{{ format_tamano(item.tamano) }}</td>
+                                    <td class="px-6 py-4 text-slate-600 dark:text-slate-400">
+                                        {% for code in item.ingredientes %}
+                                        {{ ingredient_labels.get(code, code) }}{% if not loop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td class="px-6 py-4 text-center">{{ item.cantidad }}</td>
+                                    <td class="px-6 py-4 text-right font-bold text-primary">${{
+                                        '%.2f'|format(item.subtotal)
+                                        }}</td>
+                                    <td class="px-6 py-4 text-center">
+                                        <button type="submit" formaction="{{ url_for('ventas.eliminar_item') }}"
+                                            formmethod="POST" name="item_index" value="{{ loop.index0 }}"
+                                            class="text-red-600 hover:text-red-700 font-semibold cursor-pointer">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="px-6 py-6 text-center text-slate-500">No hay productos en el
+                                        carrito.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-primary/5">
+                                    <td class="px-6 py-4 text-right font-bold text-slate-700 dark:text-slate-300"
+                                        colspan="4">
+                                        Total a Pagar:
+                                    </td>
+                                    <td class="px-6 py-4 text-right text-xl font-bold text-primary">
+                                        ${{'%.2f'|format(cart_total) }}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="p-6 flex justify-end">
+                        <button type="submit" formaction="{{ url_for('ventas.finalizar_venta') }}" formmethod="POST"
+                            class="bg-primary text-white px-10 py-3 rounded-lg font-bold shadow-lg shadow-primary/30 hover:bg-primary/90 cursor-pointer">
+                            Finalizar venta
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- Right Sidebar: Summary -->
+        <div class="space-y-8">
+            <!-- Daily Summary Card -->
+            <section
+                class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+                <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">analytics</span>
+                    Ventas del día
+                </h3>
+                <div class="space-y-6">
+                    <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <p class="text-sm font-bold text-slate-500">Ventas registradas hoy</p>
+                        {% if sales %}
+                        {% for sale in sales %}
+                        <div
+                            class="flex items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                            <p class="text-sm font-semibold">{{ sale.nombre }}</p>
+                            <p class="text-sm font-bold text-primary">${{ '%.2f'|format(sale.total) }}</p>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-sm text-slate-500">No hay ventas hoy.</p>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-primary/10 rounded-lg">
+                        <div>
+                            <p class="text-xs text-primary font-bold uppercase">Total de hoy</p>
+                            <p class="text-2xl font-bold text-primary">${{ '%.2f'|format(total_today) }}</p>
+                        </div>
+                        <span class="material-symbols-outlined text-primary">payments</span>
+                    </div>
+                    <a href="{{ url_for('reportes.reportes_index') }}"
+                        class="w-full py-4 px-4 bg-slate-900 dark:bg-primary text-white rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-primary/90 transition-all">
+                        <span class="material-symbols-outlined">history</span>
+                        Ventas totales por dia
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block container %}
+
+<main class="p-4 md:p-8">
+    <div class="relative w-full aspect-21/9 min-h-75 overflow-hidden rounded-3xl group shadow-2xl">
+        <div class="absolute inset-0 bg-linear-to-r from-background-dark/80 to-transparent z-10">
+        </div>
+        <style>
+            .background-pizza {
+                background-image: url("{{ url_for('static', filename='images/pizza.png') }}");
+            }
+        </style>
+        <div class="absolute inset-0 bg-center bg-no-repeat bg-cover transition-transform duration-700 group-hover:scale-105 background-pizza"
+            data-alt="A delicious wood-fired pepperoni pizza with melting cheese">
+        </div>
+        <div class="relative z-20 h-full flex flex-col justify-center px-8 md:px-16 max-w-2xl">
+            <h2 class="text-white text-4xl md:text-6xl font-black leading-tight tracking-tight mb-4">
+                Bienvenido al Sistema de Examen Pizzas
+            </h2>
+            <p class="text-slate-200 text-lg md:text-xl font-medium max-w-lg mb-8">
+                Examen para la materia de Desarrollo Web Profesional - UTL
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="{{ url_for('ventas.ventas_index') }}"
+                    class="flex items-center justify-center gap-2 rounded-xl bg-primary text-white px-8 py-4 font-bold text-lg hover:bg-primary/90 transition-all shadow-lg shadow-primary/30 cursor-pointer">
+                    <span class="material-symbols-outlined">add_shopping_cart</span>
+                    Nueva Venta
+                </a>
+                <a href="{{ url_for('reportes.reportes_index') }}"
+                    class="flex items-center justify-center gap-2 rounded-xl bg-white/20 backdrop-blur-md text-white px-8 py-4 font-bold text-lg hover:bg-white/30 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined">analytics</span>
+                    Ver Reportes
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+{% endblock %}

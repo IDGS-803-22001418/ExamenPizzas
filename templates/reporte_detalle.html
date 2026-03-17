@@ -1,0 +1,176 @@
+{% extends 'layout.html' %}
+{% block container %}
+
+<main class="flex-1 mx-auto w-full p-4 md:p-8">
+
+    <!-- Back button -->
+    <div class="mb-6">
+        <a href="{{ url_for('reportes.reportes_index') }}"
+            class="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-semibold text-sm transition-colors">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            Volver a Reportes
+        </a>
+    </div>
+
+    <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
+        <div class="flex flex-col gap-1">
+            <h1
+                class="text-slate-900 dark:text-slate-100 text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">
+                Detalle del Pedido #{{ pedido.id_pedido }}
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-base font-normal">
+                {{ pedido.fecha.strftime('%A %d de %B de %Y, %H:%M') }}
+            </p>
+        </div>
+        <div class="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary/10 border border-primary/20">
+            <span class="material-symbols-outlined text-primary">receipt</span>
+            <div class="flex flex-col">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total del pedido</span>
+                <span class="text-2xl font-black text-primary">${{ '%.2f'|format(pedido.total) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Customer info -->
+        <div class="bg-white dark:bg-background-dark/40 rounded-xl border border-primary/10 p-6 shadow-sm">
+            <h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">person</span>
+                Datos del Cliente
+            </h2>
+            <dl class="space-y-3">
+                <div>
+                    <dt
+                        class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">
+                        Nombre</dt>
+                    <dd class="text-slate-900 dark:text-slate-100 font-medium">{{ pedido.cliente.nombre }}</dd>
+                </div>
+                <div>
+                    <dt
+                        class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">
+                        Dirección</dt>
+                    <dd class="text-slate-900 dark:text-slate-100 font-medium">{{ pedido.cliente.direccion }}</dd>
+                </div>
+                <div>
+                    <dt
+                        class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">
+                        Teléfono</dt>
+                    <dd class="text-slate-900 dark:text-slate-100 font-medium">{{ pedido.cliente.telefono }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Order summary -->
+        <div class="bg-white dark:bg-background-dark/40 rounded-xl border border-primary/10 p-6 shadow-sm">
+            <h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">shopping_bag</span>
+                Resumen del Pedido
+            </h2>
+            <dl class="space-y-3">
+                <div>
+                    <dt
+                        class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">
+                        Fecha y Hora</dt>
+                    <dd class="text-slate-900 dark:text-slate-100 font-medium">{{ pedido.fecha.strftime('%d/%m/%Y
+                        %H:%M') }}</dd>
+                </div>
+                <div>
+                    <dt
+                        class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">
+                        N° de Artículos</dt>
+                    <dd class="text-slate-900 dark:text-slate-100 font-medium">{{
+                        pedido.detalles_pedido|sum(attribute='cantidad') }}</dd>
+                </div>
+                <div>
+                    <dt
+                        class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">
+                        Total</dt>
+                    <dd class="text-primary font-black text-xl">${{ '%.2f'|format(pedido.total) }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Order items table -->
+    <div class="bg-white dark:bg-background-dark/40 rounded-xl border border-primary/10 overflow-hidden shadow-sm">
+        <div class="px-6 py-4 border-b border-primary/10">
+            <h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">local_pizza</span>
+                Pizzas del Pedido
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-primary/5 dark:bg-primary/10">
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider">
+                            Tamaño</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider">
+                            Ingredientes</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider text-center">
+                            Cantidad</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider text-right">
+                            Precio unit.</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider text-right">
+                            Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% for detalle in pedido.detalles_pedido %}
+                    <tr class="hover:bg-primary/5 dark:hover:bg-primary/5 transition-colors">
+                        <td class="px-6 py-4">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase">
+                                <span class="material-symbols-outlined text-sm">local_pizza</span>
+                                {{ detalle.pizza.tamano | capitalize }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600 dark:text-slate-400 text-sm">
+                            {% set ingredientes = detalle.pizza.ingredientes.split(',') %}
+                            {% if ingredientes and ingredientes[0] %}
+                            {% for ing in ingredientes %}
+                            <span
+                                class="inline-block bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded px-2 py-0.5 text-xs mr-1 mb-1">
+                                {{ ing.strip() | capitalize }}
+                            </span>
+                            {% endfor %}
+                            {% else %}
+                            <span class="text-slate-400 italic">Sin ingredientes extra</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span
+                                class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold text-sm">
+                                {{ detalle.cantidad }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600 dark:text-slate-400 text-sm text-right">
+                            ${{ '%.2f'|format(detalle.pizza.precio) }}
+                        </td>
+                        <td class="px-6 py-4 text-slate-900 dark:text-slate-100 font-bold text-sm text-right">
+                            ${{ '%.2f'|format(detalle.subtotal) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Total row -->
+                    <tr class="bg-primary/5 dark:bg-primary/10">
+                        <td colspan="4"
+                            class="px-6 py-4 text-right font-bold text-slate-700 dark:text-slate-300 text-sm uppercase tracking-wider">
+                            Total del Pedido
+                        </td>
+                        <td class="px-6 py-4 text-right font-black text-primary text-base">
+                            ${{ '%.2f'|format(pedido.total) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+{% endblock %}

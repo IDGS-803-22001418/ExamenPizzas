@@ -1,0 +1,150 @@
+{% extends 'layout.html' %}
+{% block container %}
+
+<main class="flex-1 mx-auto w-full p-4 md:p-8">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+        <div class="flex flex-col gap-1">
+            <h1
+                class="text-slate-900 dark:text-slate-100 text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">
+                Reportes de Ventas
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-base font-normal">
+                Filtra las ventas por día de la semana o por mes
+            </p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <!-- Filter by day of week -->
+        <form method="GET" action="{{ url_for('reportes.reportes_index') }}"
+            class="bg-white dark:bg-background-dark/40 rounded-xl border border-primary/10 p-5 shadow-sm flex flex-col gap-3">
+            <p class="text-slate-700 dark:text-slate-300 text-sm font-semibold">Día de la semana</p>
+            <div class="relative">
+                <select name="dia"
+                    class="appearance-none form-input w-full rounded-lg text-slate-900 dark:text-slate-100 border border-primary/20 bg-white dark:bg-background-dark/50 h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all">
+                    {% for value, label in
+                    [('2','Lunes'),('3','Martes'),('4','Miércoles'),('5','Jueves'),('6','Viernes'),('7','Sábado'),('1','Domingo')]
+                    %}
+                    <option value="{{ value }}" {% if dia==value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span
+                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">expand_more</span>
+            </div>
+            <button type="submit"
+                class="w-full h-11 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">filter_list</span>
+                Filtrar por día
+            </button>
+        </form>
+
+        <!-- Filter by month -->
+        <form method="GET" action="{{ url_for('reportes.reportes_index') }}"
+            class="bg-white dark:bg-background-dark/40 rounded-xl border border-primary/10 p-5 shadow-sm flex flex-col gap-3">
+            <p class="text-slate-700 dark:text-slate-300 text-sm font-semibold">Mes del año</p>
+            <div class="relative">
+                <select name="mes"
+                    class="appearance-none form-input w-full rounded-lg text-slate-900 dark:text-slate-100 border border-primary/20 bg-white dark:bg-background-dark/50 h-12 px-4 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all">
+                    {% for num, nombre in meses.items() %}
+                    <option value="{{ num }}" {% if mes==num %}selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+                <span
+                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">calendar_month</span>
+            </div>
+            <button type="submit"
+                class="w-full h-11 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">filter_list</span>
+                Filtrar por mes
+            </button>
+        </form>
+    </div>
+
+    <!-- Results table -->
+    <div class="bg-white dark:bg-background-dark/40 rounded-xl border border-primary/10 overflow-hidden mb-8 shadow-sm">
+        {% if filtro_activo %}
+        <div class="px-6 py-4 border-b border-primary/10 flex items-center justify-between">
+            <p class="text-slate-700 dark:text-slate-300 text-sm font-semibold">
+                Mostrando ventas de:
+                <span class="text-primary font-bold">{{ filtro_nombre }}</span>
+            </p>
+            <span class="text-slate-500 dark:text-slate-400 text-sm">{{ pedidos|length }} resultado(s)</span>
+        </div>
+        {% endif %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-primary/5 dark:bg-primary/10">
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider">
+                            Cliente</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider">
+                            Fecha</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider text-right">
+                            Total</th>
+                        <th
+                            class="px-6 py-4 text-slate-700 dark:text-slate-300 font-bold text-sm uppercase tracking-wider text-center">
+                            Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% if not filtro_activo %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-16 text-center">
+                            <div class="flex flex-col items-center gap-3 text-slate-400 dark:text-slate-500">
+                                <span class="material-symbols-outlined text-5xl">filter_list</span>
+                                <p class="text-base font-medium">Selecciona un filtro para ver las ventas</p>
+                                <p class="text-sm">Elige un día de la semana o un mes y presiona "Filtrar"</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% elif pedidos %}
+                    {% for pedido in pedidos %}
+                    <tr class="hover:bg-primary/5 dark:hover:bg-primary/5 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                                    {{ pedido.cliente.nombre[:2].upper() }}
+                                </div>
+                                <span class="text-slate-900 dark:text-slate-100 font-medium text-sm">
+                                    {{ pedido.cliente.nombre }}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600 dark:text-slate-400 text-sm">
+                            {{ pedido.fecha.strftime('%d %b %Y, %H:%M') }}
+                        </td>
+                        <td class="px-6 py-4 text-slate-900 dark:text-slate-100 font-bold text-sm text-right">
+                            ${{ '%.2f'|format(pedido.total) }}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <a href="{{ url_for('reportes.reporte_detalle', id_pedido=pedido.id_pedido) }}"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 font-semibold text-xs transition-colors">
+                                <span class="material-symbols-outlined text-base">visibility</span>
+                                Ver detalles
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-16 text-center">
+                            <div class="flex flex-col items-center gap-3 text-slate-400 dark:text-slate-500">
+                                <span class="material-symbols-outlined text-5xl">search_off</span>
+                                <p class="text-base font-medium">Sin resultados para "{{ filtro_nombre }}"</p>
+                                <p class="text-sm">No hay ventas registradas para este filtro</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+{% endblock %}
